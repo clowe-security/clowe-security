@@ -1,16 +1,13 @@
-## Hi there 👋
+# Cameron Lowe
 
-<!--
-**clowe-security/clowe-security** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Army veteran working toward a security engineering role. Finishing a B.S. in Cybersecurity and Information Assurance.
 
-Here are some ideas to get you started:
+**Certifications:** Security+, CySA+, Network+, A+, ITIL 4, Project+, Linux Essentials
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Projects
+
+- [grc-triage](https://github.com/clowe-security/grc-triage): LLM-assisted compliance triage with code-enforced guardrails, human review and an audit log
+- [security-scripts](https://github.com/clowe-security/security-scripts): Python SSH brute-force detector with unit tests
+- [CyberSecurity-Portfolio](https://github.com/clowe-security/CyberSecurity-Portfolio): AWS, SIEM and IT operations labs
+
+[LinkedIn](https://linkedin.com/in/cameron-lowe-cyber)

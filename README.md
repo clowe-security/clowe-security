@@ -1,13 +1,12 @@
 # Cameron Lowe
 
-Army veteran working toward a security engineering role. Finishing a B.S. in Cybersecurity and Information Assurance.
+Army veteran working toward a security engineering role. B.S. in Cybersecurity and Information Assurance (WGU, 2026).
 
-**Certifications:** Security+, CySA+, Network+, A+, ITIL 4, Project+, Linux Essentials
+**Certifications:** CySA+, PenTest+, Security+, Network+, A+, ITIL 4, Project+, Linux Essentials
 
 ## Projects
-
 - [grc-triage](https://github.com/clowe-security/grc-triage): LLM-assisted compliance triage with code-enforced guardrails, human review and an audit log
 - [security-scripts](https://github.com/clowe-security/security-scripts): Python SSH brute-force detector with unit tests
-- [CyberSecurity-Portfolio](https://github.com/clowe-security/CyberSecurity-Portfolio): AWS, SIEM and IT operations labs
+- [CyberSecurity-Portfolio](https://github.com/clowe-security/CyberSecurity-Portfolio): AWS cloud security, Splunk SIEM and IT operations labs
 
 [LinkedIn](https://linkedin.com/in/cameron-lowe-cyber)

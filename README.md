@@ -8,5 +8,6 @@ Army veteran working toward a security engineering role. B.S. in Cybersecurity a
 - [grc-triage](https://github.com/clowe-security/grc-triage): LLM-assisted compliance triage with code-enforced guardrails, human review and an audit log
 - [security-scripts](https://github.com/clowe-security/security-scripts): Python SSH brute-force detector with unit tests
 - [CyberSecurity-Portfolio](https://github.com/clowe-security/CyberSecurity-Portfolio): AWS cloud security, Splunk SIEM and IT operations labs
+- [tls-pki-lab](https://github.com/clowe-security/tls-pki-lab): Private PKI and TLS analysis with OpenSSL, Wireshark and Python
 
 [LinkedIn](https://linkedin.com/in/cameron-lowe-cyber)

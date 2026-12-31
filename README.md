@@ -7,6 +7,7 @@ Army veteran working toward a security engineering role. B.S. in Cybersecurity a
 **Certifications:** CySA+, PenTest+, Security+, Network+, A+, ITIL 4, Project+, Linux Essentials
 
 ## Projects
+- [vulnerable-notes-app](https://github.com/clowe-security/vulnerable-notes-app): Flask app I exploited, tested and fixed: SQL injection, stored XSS, IDOR and SSRF
 - [grc-triage](https://github.com/clowe-security/grc-triage): LLM-assisted compliance triage with code-enforced guardrails, human review and an audit log
 - [security-scripts](https://github.com/clowe-security/security-scripts): Python SSH brute-force detector with unit tests
 - [CyberSecurity-Portfolio](https://github.com/clowe-security/CyberSecurity-Portfolio): AWS cloud security, Splunk SIEM and IT operations labs

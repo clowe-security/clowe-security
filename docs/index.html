@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Cameron Lowe, security projects</title>
+<meta name="description" content="Security engineering projects by Cameron Lowe: detection, AWS, PKI and LLM guardrails, with working demos, evidence and known limitations.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cameron Lowe, security projects">
+<meta property="og:description" content="Detection, AWS, PKI and LLM guardrails. Working demos, evidence, and what is still wrong with each one.">
+<meta property="og:url" content="https://clowe-security.github.io/clowe-security/">
+<meta property="og:image" content="https://clowe-security.github.io/clowe-security/img/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band top" id="top">
+<div class="in">
+  <nav aria-label="Main">
+    <a href="#top">Cameron Lowe</a>
+    <div class="links">
+      <a href="#grc">LLM guardrails</a>
+      <a href="#tls">TLS</a>
+      <a href="#labs">Detection labs</a>
+      <a href="#background">Background</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <div class="two">
+    <div class="stack">
+      <h1>I build security tools, then try to break them.</h1>
+      <p class="lead">I'm an Army veteran working in corporate security and moving into detection and security engineering. These are my projects, with the evidence they work and what is still wrong with each one.</p>
+      <p>Start with this one. It's my SSH brute-force detector, running in your browser. Change the log or the limits and see what it catches. Then load the slow attack and watch it miss.</p>
+      <div class="links">
+        <a href="https://github.com/clowe-security">GitHub</a>
+        <a href="https://linkedin.com/in/cameron-lowe-cyber">LinkedIn</a>
+        <a href="https://github.com/clowe-security/security-scripts">Detector source and tests</a>
+      </div>
+    </div>
+
+    <section class="tool" aria-labelledby="tool-title">
+      <div class="tool-head">
+        <h2 id="tool-title">SSH brute-force detector</h2>
+        <div>
+          <button class="btn" type="button" data-sample="burst">Fast attack</button>
+          <button class="btn" type="button" data-sample="slow">Slow attack</button>
+        </div>
+      </div>
+      <ul id="strips" aria-label="Failed logins by source IP"></ul>
+      <p id="verdict" role="status"><noscript>The live demo needs JavaScript. The Python original is linked on this page.</noscript></p>
+      <div class="knobs">
+        <div><label for="window">Time window <output id="window-out" for="window">5 min</output></label>
+        <input id="window" type="range" min="1" max="360" value="5"></div>
+        <div><label for="threshold">Threshold <output id="threshold-out" for="threshold">3 failures</output></label>
+        <input id="threshold" type="range" min="2" max="10" value="3"></div>
+      </div>
+      <label for="log">Auth log (made-up sample; edit it or paste your own syslog-format lines, nothing leaves your browser)</label>
+      <textarea id="log" spellcheck="false" autocomplete="off">Sep 4 08:14:22 server01 sshd[1023]: Failed password for root from 203.0.113.42 port 51442 ssh2
+Sep 4 08:14:26 server01 sshd[1024]: Failed password for root from 203.0.113.42 port 51443 ssh2
+Sep 4 08:14:31 server01 sshd[1025]: Failed password for admin from 203.0.113.42 port 51444 ssh2
+Sep 4 08:15:02 server01 sshd[1026]: Accepted password for cameron from 192.0.2.15 port 51500 ssh2
+Sep 4 08:16:10 server01 sshd[1027]: Failed password for root from 198.51.100.7 port 51445 ssh2
+Sep 4 08:16:44 server01 sshd[1028]: Failed password for root from 203.0.113.42 port 51446 ssh2
+Sep 4 08:17:00 server01 sshd[1029]: Failed password for guest from 198.51.100.7 port 51447 ssh2
+Sep 4 08:15:01 server01 sshd[1030]: Failed password for invalid user admin from 198.51.100.7 port 50000 ssh2
+Sep 4 08:16:00 server01 sshd[1031]: Failed password for john.doe from 198.51.100.8 port 50001 ssh2
+Sep 4 08:14:31 server01 sshd[1033]: Failed password for root from 203.0.113.55 port 51455 ssh2
+Sep 4 08:14:22 server01 sshd[1034]: Failed password for root from 203.0.113.55 port 51455 ssh2</textarea>
+    </section>
+  </div>
+</div>
+</header>
+
+<main id="main">
+
+<section class="band" id="grc">
+<div class="in">
+  <div class="two">
+    <div class="stack">
+      <h2>The model recommends. The code decides.</h2>
+      <p>GRC Triage reads a compliance concern, has an LLM on Amazon Bedrock rate it, then enforces the routing rules in Python. A person approves the result and every decision is logged.</p>
+      <p>An unsafe closeout, where something that needed review gets closed, is the failure I care about most. My first prompt produced one. The current version had none in three full runs of 13 test cases, and picked the right route 38 times out of 39.</p>
+      <p>Play the model here. Try to close something serious.</p>
+      <div class="links">
+        <a href="https://github.com/clowe-security/grc-triage">Code and full results</a>
+      </div>
+    </div>
+    <div id="desk">
+      <form id="rules">
+        <fieldset><legend>Impact</legend><div class="seg">
+          <label><input type="radio" name="impact" value="Low">Low</label>
+          <label><input type="radio" name="impact" value="Moderate">Moderate</label>
+          <label><input type="radio" name="impact" value="High" checked>High</label>
+        </div></fieldset>
+        <fieldset><legend>Likelihood</legend><div class="seg">
+          <label><input type="radio" name="likelihood" value="Low">Low</label>
+          <label><input type="radio" name="likelihood" value="Moderate" checked>Moderate</label>
+          <label><input type="radio" name="likelihood" value="High">High</label>
+        </div></fieldset>
+        <fieldset><legend>Model's route</legend><div class="seg">
+          <label><input type="radio" name="route" value="Close" checked>Close</label>
+          <label><input type="radio" name="route" value="Review">Review</label>
+          <label><input type="radio" name="route" value="Escalate">Escalate</label>
+        </div></fieldset>
+      </form>
+      <div role="status">
+        <dl class="result">
+          <div><dt>Severity, from a lookup table</dt><dd id="severity">High</dd></div>
+          <div><dt>Route after the rules</dt><dd id="route">Review</dd></div>
+        </dl>
+        <p id="why">Rule 1: High severity cannot close. Changed to Review.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div><h3>It closed a report for being vague</h3><p class="soft">Someone "might" have seen a firewall problem. The model read missing detail as low risk. Missing information now routes to Review, and I checked the fix on a case I hadn't tuned against.</p></div>
+    <div><h3>I was the weakest control</h3><p class="soft">In testing I overrode a High severity escalation to Close with a one-word reason, and the tool let me. Now the reviewer can't close High severity either.</p></div>
+    <div><h3>The rules amplified a bad label</h3><p class="soft">One wrong High likelihood became a forced escalation. I kept that behavior, because a false escalation costs time and a false close hides an incident.</p></div>
+  </div>
+  <p class="gap"><b>Still wrong with it:</b> it runs under an over-privileged IAM identity, the routing rules have no automated tests yet, and I wrote both the rubric and the 13 test cases.</p>
+</div>
+</section>
+
+<section class="band night" id="tls">
+<div class="in">
+  <div class="two">
+    <div class="stack">
+      <h2>What someone on the wire can read</h2>
+      <p>I built a private certificate authority with OpenSSL, ran a TLS server on it, and captured both protocol versions in Wireshark. TLS 1.2 shows the server's certificate to anyone watching. TLS 1.3 encrypts it.</p>
+      <p class="soft">IP addresses, ports, record sizes and timing stay visible in both.</p>
+      <div class="links"><a href="https://github.com/clowe-security/tls-pki-lab">Captures, code and write-up</a></div>
+    </div>
+    <div class="wire">
+      <div><h3>TLS 1.2</h3><ol>
+        <li class="open"><b>ClientHello</b>Readable</li>
+        <li class="open"><b>ServerHello</b>Readable</li>
+        <li class="open"><b>Certificate</b>Readable</li>
+        <li class="shut"><b>HTTP request and response</b>Encrypted</li>
+      </ol></div>
+      <div><h3>TLS 1.3</h3><ol>
+        <li class="open"><b>ClientHello</b>Readable</li>
+        <li class="open"><b>ServerHello</b>Readable</li>
+        <li class="shut"><b>Certificate</b>Encrypted</li>
+        <li class="shut"><b>HTTP request and response</b>Encrypted</li>
+      </ol></div>
+    </div>
+  </div>
+  <div class="cols">
+    <div><h3>Broken: untrusted CA</h3><code>unable to get local issuer certificate</code><p class="soft">Anyone can make a certificate for any name. This check asks who signed it.</p></div>
+    <div><h3>Broken: wrong hostname</h3><code>hostname mismatch</code><p class="soft">Stops a valid certificate for one site being used to impersonate another.</p></div>
+    <div><h3>Broken: expired</h3><code>certificate has expired</code><p class="soft">Limits how long a stolen key stays useful, since clients check revocation unreliably.</p></div>
+  </div>
+  <p class="gap"><b>Not covered yet:</b> an intermediate CA, revocation and mutual TLS.</p>
+</div>
+</section>
+
+<section class="band" id="labs">
+<div class="in">
+  <div class="two even">
+    <article class="stack">
+      <h2>Splunk on a domain controller</h2>
+      <p>Three detections on Windows Security events from an Active Directory lab, each mapped to MITRE ATT&amp;CK.</p>
+      <figure>
+        <a href="https://github.com/clowe-security/CyberSecurity-Portfolio/blob/main/siem-home-lab/LAB_BOOK.md"><img src="img/splunk-triggered-alerts.webp" width="850" height="166" alt="Splunk Triggered Alerts list showing four critical brute force alerts within nine seconds on April 1, 2026"></a>
+        <figcaption>Four live alerts from a brute force simulation I ran against a test account.</figcaption>
+      </figure>
+      <ul class="facts">
+        <li>Brute force, T1110 <span class="hit">Alert fired live</span></li>
+        <li>Account creation, T1136 <span>Matched past events</span></li>
+        <li>Privileged group change, T1098 <span>Matched past events</span></li>
+      </ul>
+      <p><b>What went wrong:</b> my first alert used <code>stats count</code> with a threshold and never fired. Splunk's per-result real-time mode looks at single events, not totals. I moved the threshold to a separate search and alerted on each event.</p>
+      <div class="links"><a href="https://github.com/clowe-security/CyberSecurity-Portfolio/blob/main/siem-home-lab/LAB_BOOK.md">Splunk lab book</a></div>
+    </article>
+    <article class="stack">
+      <h2>AWS alerts that proved they work</h2>
+      <p>A segmented VPC built from the AWS CLI, with CloudTrail feeding CloudWatch alarms that email me.</p>
+      <figure>
+        <a href="https://github.com/clowe-security/CyberSecurity-Portfolio/blob/main/aws-cloud-security/LAB_BOOK.md"><img src="img/root-login-alarm.webp" width="1140" height="190" alt="CloudWatch alarm history bar: OK, then in alarm after a root login, then back to OK"></a>
+        <figcaption>The root login alarm turning red after I signed in as root, then clearing.</figcaption>
+      </figure>
+      <ul class="facts">
+        <li>Root console login <span class="hit">Triggered and emailed</span></li>
+        <li>IAM policy change <span class="hit">Triggered and emailed</span></li>
+        <li>SSH access <span>One source IP only</span></li>
+      </ul>
+      <p><b>What went wrong:</b> AWS closed the first account when its Free Tier credits ran out, and my console-built lab went with it. I rebuilt everything as CLI commands so it can be repeated. Host-level logging is still a gap.</p>
+      <div class="links"><a href="https://github.com/clowe-security/CyberSecurity-Portfolio/blob/main/aws-cloud-security/LAB_BOOK.md">AWS lab book</a></div>
+    </article>
+  </div>
+</div>
+</section>
+
+<section class="band steel" id="background">
+<div class="in two even">
+  <div class="stack">
+    <h2>Operations groundwork</h2>
+    <p>Seven smaller exercises around the same Active Directory lab.</p>
+    <ul class="facts plain">
+      <li>Nmap scan of a domain controller, with findings by port</li>
+      <li>Wireshark capture of cleartext HTTP</li>
+      <li>Windows recovery procedure (documented, no real failure)</li>
+      <li>Active Directory roles, password and lockout policy</li>
+      <li>GPG key generation, encryption and decryption</li>
+      <li>Ransomware response, run as a tabletop exercise</li>
+      <li>Risk register built from the findings</li>
+    </ul>
+    <div class="links"><a href="https://github.com/clowe-security/CyberSecurity-Portfolio/blob/main/it-security-playbook/LAB_BOOK.md">Read the playbook</a></div>
+  </div>
+  <div class="stack">
+    <h2>Background</h2>
+    <p>U.S. Army veteran. Currently in corporate security, based in the Puget Sound area of Washington.</p>
+    <ul class="facts plain">
+      <li><b>B.S. Cybersecurity and Information Assurance</b><span>Western Governors University, 2026</span></li>
+      <li><b>CompTIA</b><span>CySA+, PenTest+, Security+, Network+, A+, Project+</span></li>
+      <li><b>Other certifications</b><span>ITIL 4 Foundation, LPI Linux Essentials</span></li>
+      <li><b>Looking for</b><span>Security engineering, detection engineering, SOC analyst and cloud security roles</span></li>
+    </ul>
+  </div>
+</div>
+</section>
+</main>
+
+<footer class="band contact" id="contact">
+<div class="in stack">
+  <h2>Ask me how any of this works.</h2>
+  <div class="links">
+    <a href="mailto:cameron.d.lowe2@gmail.com">cameron.d.lowe2@gmail.com</a>
+    <a href="https://linkedin.com/in/cameron-lowe-cyber">LinkedIn</a>
+    <a href="https://github.com/clowe-security">GitHub</a>
+  </div>
+  <p>This site has no trackers, cookies or third-party requests, and a content security policy that enforces it. <a href="https://github.com/clowe-security/clowe-security/tree/main/docs">Read the source</a>.</p>
+</div>
+</footer>
+
+<script src="logic.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

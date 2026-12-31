@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Cameron Lowe, security projects</title>
-<meta name="description" content="Security engineering projects by Cameron Lowe: detection, AWS, PKI and LLM guardrails, with working demos, evidence and known limitations.">
+<meta name="description" content="Security engineering projects by Cameron Lowe: detection, web app security, AWS, PKI and LLM guardrails, with working demos, evidence and known limitations.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cameron Lowe, security projects">
-<meta property="og:description" content="Detection, AWS, PKI and LLM guardrails. Working demos, evidence, and what is still wrong with each one.">
+<meta property="og:description" content="Detection, web app security, AWS, PKI and LLM guardrails. Working demos, evidence, and what is still wrong with each one.">
 <meta property="og:url" content="https://clowe-security.github.io/clowe-security/">
 <meta property="og:image" content="https://clowe-security.github.io/clowe-security/img/preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,6 +25,7 @@
     <a href="#top">Cameron Lowe</a>
     <div class="links">
       <a href="#grc">LLM guardrails</a>
+      <a href="#webapp">Web app</a>
       <a href="#tls">TLS</a>
       <a href="#labs">Detection labs</a>
       <a href="#background">Background</a>
@@ -125,6 +126,71 @@ Sep 4 08:14:22 server01 sshd[1034]: Failed password for root from 203.0.113.55 p
     <div><h3>The rules amplified a bad label</h3><p class="soft">One wrong High likelihood became a forced escalation. I kept that behavior, because a false escalation costs time and a false close hides an incident.</p></div>
   </div>
   <p class="gap"><b>Still wrong with it:</b> it runs under an over-privileged IAM identity, the routing rules have no automated tests yet, and I wrote both the rubric and the 13 test cases.</p>
+</div>
+</section>
+
+<section class="band steel" id="webapp">
+<div class="in">
+  <div class="two even">
+    <div class="stack">
+      <h2>I wrote a vulnerable app, broke it, then fixed it</h2>
+      <p>This is a small notes app in Python and Flask. For each attack below I wrote the hole, exploited it, wrote a test that failed because of it, and then fixed the code until the test passed. The commit history shows those steps in order.</p>
+      <div class="links"><a href="https://github.com/clowe-security/vulnerable-notes-app">Code, tests and write-up</a></div>
+    </div>
+    <div class="stack">
+      <p><b>There's no live demo of this one, on purpose.</b> The project is meant to run only on your own machine and should never be deployed. These are screenshots from mine. The accounts, passwords and keys in them are fake.</p>
+      <p class="soft">I also replaced plaintext passwords with salted, slow hashes.</p>
+    </div>
+  </div>
+
+  <div class="two even attacks">
+    <article class="stack">
+      <h3>SQL injection: logged in with no password</h3>
+      <figure>
+        <a href="https://github.com/clowe-security/vulnerable-notes-app/blob/main/screenshots/sqli-login-bypass.png"><img src="img/notes-sqli-page.webp" width="1071" height="150" loading="lazy" alt="The login page showing: Logged in as user id 1"></a>
+        <a href="https://github.com/clowe-security/vulnerable-notes-app/blob/main/screenshots/sqli-login-bypass.png"><img src="img/notes-sqli-log.webp" width="1071" height="82" loading="lazy" alt="Server log of the injected query: username = administrator, quote, two dashes, with the password check commented out"></a>
+        <figcaption>The <code>--</code> turns the password check into a comment.</figcaption>
+      </figure>
+      <p><b>Fix:</b> a parameterized query, so input is always data and never SQL.</p>
+      <code>WHERE username = ?</code>
+    </article>
+    <article class="stack">
+      <h3>IDOR: Alice read the admin's note</h3>
+      <figure>
+        <a href="https://github.com/clowe-security/vulnerable-notes-app/blob/main/screenshots/idor-admin-note.png"><img src="img/notes-idor.webp" width="1080" height="151" loading="lazy" alt="Address bar at /notes/1 showing the admin note: SECRET INGREDIENT: Seasoning"></a>
+        <figcaption>She changed one number in the address. The app checked that she was logged in, not that the note was hers.</figcaption>
+      </figure>
+      <p><b>Fix:</b> the query only matches notes the user owns. Anyone else's note returns 404, so an attacker can't tell which ones exist.</p>
+      <code>WHERE id = ? AND user_id = ?</code>
+    </article>
+    <article class="stack">
+      <h3>Stored XSS: a note that ran code</h3>
+      <figure>
+        <a href="https://github.com/clowe-security/vulnerable-notes-app/blob/main/screenshots/xss-stored-alert.png"><img src="img/notes-xss-alert.webp" width="1300" height="310" loading="lazy" alt="A JavaScript alert popping up on the notes page after a script tag was saved as a note"></a>
+        <a href="https://github.com/clowe-security/vulnerable-notes-app/blob/main/screenshots/xss-fixed.png"><img src="img/notes-xss-fixed.webp" width="1080" height="457" loading="lazy" alt="The same page after the fix, showing the script tag as plain text"></a>
+        <figcaption>Before and after. The same note is now shown as text.</figcaption>
+      </figure>
+      <p><b>Fix:</b> escape the note when it's displayed. The safe SQL query that saved it made no difference here.</p>
+      <code>escape(row[0])</code>
+    </article>
+    <article class="stack">
+      <h3>SSRF: the server fetched its own secrets</h3>
+      <figure>
+        <a href="https://github.com/clowe-security/vulnerable-notes-app/blob/main/screenshots/ssrf-internal-service.png"><img src="img/notes-ssrf-internal.webp" width="1080" height="151" loading="lazy" alt="The link preview returning INTERNAL ONLY: fake-cloud-key-12345"></a>
+        <a href="https://github.com/clowe-security/vulnerable-notes-app/blob/main/screenshots/ssrf-local-file.png"><img src="img/notes-ssrf-file.webp" width="1080" height="377" loading="lazy" alt="The link preview returning the contents of the server hosts file"></a>
+        <figcaption>The link preview would fetch any address, including an internal service and a file on disk.</figcaption>
+      </figure>
+      <p><b>Fix:</b> only <code>https</code>, and only hosts on an allowlist. Blocking <code>127.0.0.1</code> would have missed <code>localhost</code> and <code>file://</code>.</p>
+      <code>parsed.hostname not in ALLOWED_HOSTS</code>
+    </article>
+  </div>
+
+  <div class="cols">
+    <div><h3>A test that never ran</h3><p class="soft">Its name didn't start with "test", so Python skipped it without a warning. I now check how many tests ran, not just that they passed.</p></div>
+    <div><h3>A login bypass my tests missed</h3><p class="soft">While adding password hashing I let anyone in with any password, and every test still passed. None of them tried a wrong password.</p></div>
+    <div><h3>A test that went stale</h3><p class="soft">After hashing, my original injection failed even with the hole put back, so the test proved nothing. It now uses a <code>UNION</code> attack that would still get in.</p></div>
+  </div>
+  <p class="gap"><b>Still wrong with it:</b> the link preview follows redirects without checking them, forms have no CSRF protection, and nothing limits password guessing.</p>
 </div>
 </section>
 

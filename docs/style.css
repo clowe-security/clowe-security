@@ -133,3 +133,8 @@ figcaption{font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.band{padding-block:18px}.top nav .links,.tool{display:none}}
 .tool h2{font-size:22px}
+
+/* Web app */
+.attacks{margin-top:clamp(32px,4vw,56px);gap:clamp(36px,4vw,56px) clamp(28px,4vw,64px)}
+.attacks h3{font-size:24px}
+.attacks article>code{background:var(--page);padding:10px 12px;border-radius:3px}

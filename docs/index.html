@@ -176,7 +176,7 @@ Sep 4 08:14:22 server01 sshd[1034]: Failed password for root from 203.0.113.55 p
         <li>Account creation, T1136 <span>Matched past events</span></li>
         <li>Privileged group change, T1098 <span>Matched past events</span></li>
       </ul>
-      <p><b>What went wrong:</b> my first alert used <code>stats count</code> with a threshold and never fired. Splunk's per-result real-time mode looks at single events, not totals. I moved the threshold to a separate search and alerted on each event.</p>
+      <p><b>What went wrong:</b> my first alert needed five failures and never fired. Real-time mode looks at single events, not totals, and the search itself matched seven events but returned no rows, likely because it grouped by a field this log format doesn't have. I alerted on each event instead. The threshold search still needs fixing.</p>
       <div class="links"><a href="https://github.com/clowe-security/CyberSecurity-Portfolio/blob/main/siem-home-lab/LAB_BOOK.md">Splunk lab book</a></div>
     </article>
     <article class="stack">

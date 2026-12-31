@@ -2,6 +2,8 @@
 
 Army veteran working toward a security engineering role. B.S. in Cybersecurity and Information Assurance (WGU, 2026).
 
+**[See my projects, with live demos](https://clowe-security.github.io/clowe-security/)**
+
 **Certifications:** CySA+, PenTest+, Security+, Network+, A+, ITIL 4, Project+, Linux Essentials
 
 ## Projects
